@@ -99,8 +99,6 @@ body.show .tile{transition:transform 60ms,opacity 90ms}
 body.show .one .tile.done{opacity:1;transform:scale(.94)}
 body.show .key.on{background:#fff;box-shadow:0 0 22px rgba(255,255,255,.55)}
 body.show #info{height:64px;font-size:60px;line-height:64px}
-.tile.miss{opacity:.6}
-.tile.miss::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 44%,var(--red) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--red) 44% 56%,transparent 56%)}
 .pt{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:var(--face);pointer-events:none}
 .sweep{position:absolute;left:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85) 50%,transparent)}
 #bgt{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:400 clamp(160px,34vw,460px)/1 var(--disp);color:var(--face);opacity:0;pointer-events:none;white-space:nowrap}
@@ -653,16 +651,25 @@ const fxDark = $('#dark'), fxBlk = $('#blk'), fxFlash = $('#flash'), fxInv = $('
 
 function rng(a){ return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
 
-// Pages in song order. pg(cols, rows, beats per note, generator or fixed list, tag)
+// Pages in song order, played the way a veteran plays the real game:
+// notes no faster than 8th notes, and after a page clears the next one appears
+// at least one beat before its first hit, so the first tile can be read.
+// pg(cols, rows, beats per note, generator or fixed list, tag)
+const RECOVER = 1.5;   // beats lost to a wrong press: input lock, then the same tile again on the 8th-note grid
 function chart(){
   const R = rng(20261218), pk = a => a[R() * a.length | 0];
   const arrow = pd => ({k: 'a', h: R() < .5 ? 'L' : 'R', d: pk(R() < pd ? D4 : C4)});
   const clock = pf => ({k: 'c', n: pk(NUMS), flip: R() < pf});
-  const G = {s: () => R() < .5 ? arrow(.5) : clock(.3), f: () => arrow(.35), h: () => clock(.45)};
+  const G = {s: () => R() < .55 ? arrow(.45) : clock(.33), h: () => clock(.45)};
   const Ar = (h, d) => ({k: 'a', h, d}), Cl = (n, flip = false) => ({k: 'c', n, flip});
-  const pages = [];
-  let b = 0;
-  const at = bar => { const nb = (bar - SHOW.from) * 4; if (b > nb + 1e-6) console.warn('showcase chart runs past bar', bar); b = nb; };
+  const pages = [], slack = [];
+  let F = 0, sec = -1;   // F: beat of the next page's first note; sec: song section, one per at()
+  const at = bar => {
+    const nb = (bar - SHOW.from) * 4;
+    if (nb < F - 1e-6) console.warn('showcase chart runs past bar', bar);
+    if (sec >= 0) slack[sec] = nb - F;
+    F = nb; sec++;
+  };
   const pg = (cols, rows, step, gen, tag = '') => {
     const items = [];
     for (let i = 0; i < cols * rows; i++) {
@@ -670,54 +677,61 @@ function chart(){
       do p = Array.isArray(gen) ? gen[i] : gen(); while (!Array.isArray(gen) && i > 0 && enc(p) === enc(items[i - 1]) && ++k < 9);
       items.push(p);
     }
-    pages.push({cols, rows, step, b0: b, items, tag});
-    b += cols * rows * step;
+    const bs = items.map((_, i) => F + i * step);
+    pages.push({cols, rows, step, items, tag, bs, sec});
+    F = bs[bs.length - 1] + (step >= 1 ? 2 : 1.5);
   };
   const rep = (n, ...a) => { for (let i = 0; i < n; i++) pg(...a); };
   at(67);  [Ar('R', 'N'), Ar('L', 'E'), Ar('R', 'NE'), Ar('L', 'SW'), Cl(4), Cl(10), Cl(7, true), Cl(2, true)].forEach(p => pg(1, 1, 2, [p], 'solo'));
-  at(71);  rep(4, 4, 1, 1, G.s);
-  at(75);  rep(2, 4, 2, 1, G.s);
-  at(79);  rep(3, 8, 1, .5, G.s);
-  at(82);  pg(4, 2, .25, G.f, 'roll'); b += 2;
-  at(83);  pg(8, 2, .5, G.s); pg(4, 2, .5, G.s); pg(4, 1, .5, G.s); pg(4, 1, .25, G.f, 'roll'); b += 1;
-  at(87);  pg(8, 2, .5, G.s); rep(2, 4, 2, .5, G.s);
-  at(91);  pg(8, 2, .5, G.s); pg(4, 1, 1, G.h, 'heavy'); pg(4, 2, .5, G.s);
-  at(95);  pg(8, 2, .5, G.s); pg(8, 1, .5, G.s); pg(4, 1, .5, G.s); pg(8, 1, .25, G.f, 'roll');
-  at(99);  rep(4, 4, 1, 1, G.h, 'heavy');
-  at(103); rep(2, 4, 2, 1, G.s);
-  at(107); rep(2, 8, 1, .5, G.s);
-  at(109); rep(4, 4, 2, .25, G.f, 'roll');
-  at(111); rep(2, 8, 2, .25, G.f, 'roll');
-  at(113); pg(1, 1, 4, [Cl(12)], 'solo');
-  at(114); [Cl(3), Cl(6), Cl(9), Cl(12)].forEach(p => pg(1, 1, 1, [p], 'count'));
-  at(115); pg(8, 4, .5, G.s, 'chain');
-  at(119); pg(8, 2, .5, G.s); pg(4, 2, .5, G.s); pg(4, 1, .5, G.s); pg(4, 2, .25, G.f, 'roll');
-  at(123); pg(8, 4, .5, G.s, 'chain');
-  at(127); pg(8, 2, .5, G.s); pg(4, 2, 1, G.h, 'heavy');
-  at(131); pg(8, 4, .5, G.s, 'chain');
-  at(135); pg(8, 2, .5, G.s); rep(2, 4, 2, .5, G.s); pg(8, 2, .5, G.s); rep(2, 8, 2, .25, G.f, 'roll');
+           rep(2, 4, 1, 1, G.s); pg(4, 2, 1, G.s); pg(4, 2, .5, G.s); rep(2, 8, 1, .5, G.s); pg(8, 2, .5, G.s); pg(4, 1, .5, G.s);
+  at(83);  pg(8, 2, .5, G.s); pg(4, 2, .5, G.s); pg(8, 2, .5, G.s); pg(4, 1, 1, G.h, 'heavy'); pg(8, 2, .5, G.s);
+           pg(4, 2, .5, G.s); pg(8, 2, .5, G.s); pg(4, 2, .5, G.s); pg(8, 1, .5, G.s);
+  at(99);  rep(2, 4, 1, 1, G.h, 'heavy'); pg(4, 2, 1, G.s); rep(2, 8, 1, .5, G.s); rep(2, 8, 2, .5, G.s); pg(4, 2, .5, G.s);
+  at(113); pg(1, 1, 2, [Cl(12)], 'solo'); [Cl(3), Cl(6), Cl(9)].forEach(p => pg(1, 1, 2, [p], 'count'));
+  at(115); pg(8, 4, .5, G.s, 'chain'); pg(8, 2, .5, G.s); pg(4, 2, .5, G.s);
+  at(123); pg(8, 4, .5, G.s, 'chain'); pg(8, 2, .5, G.s); pg(4, 1, 1, G.h, 'heavy');
+  at(131); pg(8, 4, .5, G.s, 'chain'); pg(8, 2, .5, G.s); pg(4, 2, .5, G.s); pg(8, 2, .5, G.s); pg(4, 2, .5, G.s); pg(4, 1, .5, G.s);
   at(143); pg(8, 4, .5, G.s, 'chain');
-  at(147); pg(1, 1, 4, [Cl(12, true)], 'last');
+  const fin = pages[pages.length - 1];
+  fin.bs[fin.bs.length - 1] += .5;   // the last tile lands on the final hit of the song (bar 147)
 
   const notes = [];
-  pages.forEach((p, pi) => p.items.forEach((it, i) => notes.push({pi, i, b: p.b0 + i * p.step, keys: [...req(it)], res: 'p', late: 0})));
-  // Human touch: about 3.6% late hits and 1.2% misses, never in the solo shots or the 32-note chains
-  // (one late hit is allowed in the third chain), never on a page's first or last note.
-  // Misses stay before the final drop so the combo can climb through it.
-  const chains = pages.filter(p => p.tag === 'chain');
-  const open = n => { const p = pages[n.pi]; return n.i > 0 && !['solo', 'count', 'last'].includes(p.tag) && (p.tag !== 'chain' || p === chains[2]); };
+  pages.forEach((p, pi) => p.items.forEach((it, i) => notes.push({pi, i, it, sec: p.sec, b: p.bs[i], keys: [...req(it)], res: 'p', late: 0, jit: 0, miss: false, last: p === fin && i === p.items.length - 1})));
+  const chains = pages.filter(p => p.tag === 'chain'), finalDrop = pages.find(p => p.tag === 'chain').sec;
+  const inner = n => { const p = pages[n.pi]; return p.tag !== 'solo' && p.tag !== 'count' && n.i > 0 && n.i < p.items.length - 1; };
   const far = (n, set, d) => set.every(m => Math.abs(notes.indexOf(m) - notes.indexOf(n)) >= d);
-  const miss = [], late = [];
-  for (let k = 0; miss.length < Math.round(notes.length * .012) && k < 5000; k++) {
+  // Misses fall on the harder symbols, only before the final drop, and only where the section has room for the recovery.
+  const room = slack.map((s, k) => k < finalDrop ? Math.floor(s / RECOVER) : 0), miss = [];
+  const hard = it => it.k === 'c' ? (it.flip ? 1 : .5) : it.d.length > 1 ? .35 : .2;
+  for (let k = 0; k < 20000 && room.some(r => r > 0); k++) {
     const n = pk(notes);
-    if (open(n) && n.b < (113 - SHOW.from) * 4 && pages[n.pi].tag !== 'chain' && (pages[n.pi].tag === 'roll' || R() < .4) && far(n, miss, 30)) { n.res = 'm'; miss.push(n); }
+    if (inner(n) && room[n.sec] > 0 && R() < hard(n.it) && far(n, miss, 25)) { n.miss = true; room[n.sec]--; miss.push(n); }
   }
-  for (let k = 0; late.length < Math.round(notes.length * .036) && k < 5000; k++) {
-    const n = pk(notes);
-    if (open(n) && n.res === 'p' && n.i < pages[n.pi].items.length - 1 && far(n, late, 5) && far(n, miss, 3) && (pages[n.pi].tag !== 'chain' || !late.some(m => m.pi === n.pi))) { n.res = 'l'; n.late = .05 + R() * .035; late.push(n); }
+  // Late hits: about 3.6%, at most one per 32-note chain and none in the first chain.
+  const late = [], want = Math.round(notes.length * .036);
+  for (let k = 0; late.length < want && k < 20000; k++) {
+    const n = pk(notes), p = pages[n.pi];
+    if (inner(n) && !n.miss && far(n, late, 4) && far(n, miss, 3) && (p.tag !== 'chain' || (p !== chains[0] && !late.some(m => m.pi === n.pi)))) { n.res = 'l'; n.late = .05 + R() * .035; late.push(n); }
   }
-  notes.forEach(n => { if (n.res === 'p') n.jit = (R() - .5) * .02; });
-  return {pages, notes};
+  // Everything else is on time within a few milliseconds, the way a trained hand lands.
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(2 * Math.PI * R());
+  notes.forEach(n => { if (n.res === 'p') n.jit = clamp(gauss() * .009, -.028, .028); });
+
+  // Timeline: a wrong press costs RECOVER beats, which pushes the rest of the section back until the next anchor.
+  const ev = [];
+  let shift = 0, cs = -1;
+  for (const n of notes) {
+    if (n.sec !== cs) { cs = n.sec; shift = 0; }
+    n.b += shift;
+    if (n.miss) { ev.push({k: 'miss', n, b: n.b}); n.b += RECOVER; shift += RECOVER; }
+    ev.push({k: 'hit', n, b: n.b});
+  }
+  return {pages, notes, ev};
+}
+// The wrong keys a tired hand reaches for: the other hand for an arrow, the unflipped reading of a flipped number and the reverse, the neighbour of 3, 6, 9 and 12.
+function confuse(p){
+  const q = p.k === 'a' ? {...p, h: p.h === 'L' ? 'R' : 'L'} : p.n % 3 === 0 ? {...p, n: p.n % 12 + 1} : {...p, flip: !p.flip};
+  return [...req(q)];
 }
 
 // Camera, darkness and letterbox keyframes: [bar, values, beats to ease into them]
@@ -729,28 +743,28 @@ const KF = [
   [75, {rot: -2}, 8],
   [79, {rot: 2, dark: .05, lb: 0}, 8],
   [81, {dark: .4, zoom: 1.05}, 4],
-  [82.5, {dark: .8, zoom: 1.22, rot: -8, lb: .8, shake: 2}, 2],
+  [82.5, {dark: .8, zoom: 1.18, rot: -5, lb: .8, shake: 2}, 2],
   [83, {dark: 0, zoom: 1, rot: 0, lb: 0, shake: 0}, 0],
   [87, {rot: 3}, 1], [91, {rot: -3}, 1], [95, {rot: 3}, 1], [97, {rot: 0}, 2],
   [99, {dark: .3, zoom: 1.04}, 2],
-  [99.5, {rot: 7, zoom: 1.1}, 54],
+  [99.5, {rot: 5, zoom: 1.08}, 54],
   [107, {shake: 1.2, dark: .4}, 16],
   [111, {shake: 2.5, dark: .5}, 8],
-  [113, {dark: .85, lb: .9, zoom: 1.3, rot: -6, shake: .8}, 4],
-  [114.875, {blk: 1}, 0],
-  [115, {blk: 0, dark: 0, lb: 0, zoom: 1, rot: 0, shake: 0}, 0],
-  [115.1, {rot: 5, zoom: 1.05}, 15],
+  [113, {dark: .8, lb: .9, zoom: 1.2, rot: -4, shake: .8}, 4],
+  [114.5, {dark: .92}, 1.5],
+  [115, {dark: 0, lb: 0, zoom: 1, rot: 0, shake: 0}, 0],
+  [115.1, {rot: 4, zoom: 1.04}, 15],
   [119, {rot: 0, zoom: 1}, 1],
-  [123, {rot: -5, zoom: 1.05}, 16],
+  [123, {rot: -4, zoom: 1.04}, 16],
   [127, {rot: 0, zoom: 1}, 1],
   [129, {dark: .55, lb: .6, rot: 4, zoom: 1.12}, 6],
   [131, {dark: 0, lb: 0, rot: 0, zoom: 1}, 0],
-  [131.1, {rot: 6, zoom: 1.06}, 15],
+  [131.1, {rot: 4, zoom: 1.04}, 15],
   [135, {rot: 0, zoom: 1}, 1],
   [139, {rot: -3}, 1],
   [141, {shake: 2.5, zoom: 1.08, rot: 0}, 8],
   [143, {shake: 0, zoom: 1, rot: 0}, 0],
-  [143.1, {rot: 10, zoom: 1.1}, 15],
+  [143.1, {rot: 6, zoom: 1.06}, 15],
   [147, {rot: 0, zoom: 1}, 0],
   [147.5, {dark: .75, lb: 1}, 2],
   [148, {blk: .9}, 2]
@@ -783,13 +797,14 @@ function startShow(){
 }
 function beginShow(){
   resetFx();
-  const T = now(), at = T + .3, {pages, notes} = chart();
-  SH = {t0: at, pages, notes, pi: -1, ni: 0, si: 0, ci: 0, ai: 0, aci: 0, imp: [], rel: [], cnt: {p: 0, l: 0, m: 0}, max: 0};
+  const T = now(), at = T + .3, {pages, notes, ev} = chart();
+  SH = {t0: at, pages, notes, ev, pi: -1, ei: 0, si: 0, ci: 0, ai: 0, aci: 0, imp: [], kev: [], kid: {}, cnt: {p: 0, l: 0, m: 0}, max: 0};
+  ev.forEach(e => { e.at = at + e.b * SPB + (e.k === 'hit' ? e.n.late + e.n.jit : 0); });
+  // A page appears an 8th note after the previous page clears, and never later than two beats before its first press.
   pages.forEach((p, k) => {
-    const prev = pages[k - 1], last = prev ? prev.b0 + (prev.items.length - 1) * prev.step : p.b0 - 2, gap = p.b0 - last;
-    p.show = at + (last + Math.min(gap / 2, 1)) * SPB;
+    const first = ev.find(e => e.n.pi === k).at, prev = k ? ev.filter(e => e.n.pi === k - 1).pop().at : first - 2 * SPB;
+    p.show = Math.max(prev + SPB / 2, first - 2 * SPB);
   });
-  notes.forEach(n => { n.at = at + n.b * SPB + n.late; n.vt = n.at + (n.jit || 0); });
   bpm = TRACK.bpm;
   if (A.live && A.buf) {
     if (A.src) { try { A.src.stop(); } catch (e) {} }
@@ -827,11 +842,11 @@ function resetFx(){
 // sounds, scheduled ahead on the audio clock so they sit exactly on the grid
 function showSched(T){
   if (!SH || SH.wait || !A.live) return;
-  const N = SH.notes;
-  while (SH.si < N.length && N[SH.si].at <= T + .12) {
-    const n = N[SH.si++];
-    if (n.at < T - .05) continue;
-    if (n.res === 'm') missSnd(n.at); else hitSnd(n.at, n);
+  const E = SH.ev;
+  while (SH.si < E.length && E[SH.si].at <= T + .12) {
+    const e = E[SH.si++];
+    if (e.at < T - .05) continue;
+    if (e.k === 'miss') missSnd(e.at); else hitSnd(e.at, e.n);
   }
   while (SH.aci < ACUE.length) {
     const [bar, kind, a, tc] = ACUE[SH.aci], at = SH.t0 + (bar - SHOW.from) * 4 * SPB;
@@ -847,7 +862,7 @@ function hitSnd(at, n){
   const c = n.keys.length, p = SH.pages[n.pi];
   tone(at, {type: 'sine', f: n.res === 'l' ? 1500 : 2300, v: .06 + .015 * c, a: .001, d: .05, bus: A.fx});
   hiss(at, {v: .045 + .015 * c, d: .03, f: 6500, bus: A.fx});
-  if (p.items.length === 1 || p.tag === 'heavy') tone(at, {type: 'sine', f: 95, f1: 45, v: .3, a: .002, d: .16, bus: A.fx});
+  if (p.items.length === 1 || p.tag === 'heavy' || n.last) tone(at, {type: 'sine', f: 95, f1: 45, v: .3, a: .002, d: .16, bus: A.fx});
 }
 function missSnd(at){
   tone(at, {type: 'sawtooth', f: 120, f1: 50, v: .16, a: .002, d: .22, bus: A.fx, lp: 900});
@@ -861,20 +876,30 @@ function showFrame(){
   if (SH.wait) { if (A.buf || A.nofile || !A.live || performance.now() - SH.wait > 5000) beginShow(); return; }
   const T = now() - lat(), bt = (T - SH.t0) / SPB, bf = SHOW.from + bt / 4;
   while (SH.pi + 1 < SH.pages.length && T >= SH.pages[SH.pi + 1].show) showPage(++SH.pi);
-  while (SH.ni < SH.notes.length && T >= SH.notes[SH.ni].vt) playNote(SH.notes[SH.ni++], T);
+  while (SH.ei < SH.ev.length && T >= SH.ev[SH.ei].at) playEv(SH.ev[SH.ei++], T);
   while (SH.ci < CUE.length && bf >= CUE[SH.ci][0]) cue(CUE[SH.ci++][1], T);
   const st = Math.floor(bt * 4);
   while (SH.ai <= st && SH.ai < ACC_K.length) accent(SH.ai++, T);
-  for (let i = 0; i < SH.rel.length;) { const r = SH.rel[i]; if (T >= r.t) { keyEl[r.c].classList.remove('on'); SH.rel.splice(i, 1); } else i++; }
+  for (let i = 0; i < SH.kev.length;) {
+    const k = SH.kev[i];
+    if (T < k.t) { i++; continue; }
+    SH.kev.splice(i, 1);
+    const el = keyEl[k.c];
+    if (k.on) {
+      SH.kid[k.c] = k.id;
+      el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+      if (k.bad) { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); setTimeout(() => el.classList.remove('bad'), 300); }
+    } else if (SH.kid[k.c] === k.id) el.classList.remove('on');
+  }
   camera(T, bf);
 }
 function camera(T, bf){
-  const v = cam(bf), o = {punch: 0, rot: 0, shake: 0, flash: 0, inv: 0, lines: 0, spin: 0, red: 0};
+  const v = cam(bf), o = {punch: 0, rot: 0, shake: 0, flash: 0, inv: 0, lines: 0, red: 0};
   SH.imp = SH.imp.filter(i => T - i.t < i.d);
-  for (const i of SH.imp) { const k = clamp((T - i.t) / i.d, 0, 1); o[i.k] += i.a * (i.k === 'spin' ? (1 - k) ** 3 : (1 - k) ** 2); }
+  for (const i of SH.imp) { const k = clamp((T - i.t) / i.d, 0, 1); o[i.k] += i.a * (1 - k) ** 2; }
   const m = reduce ? 0 : 1, sh = (v.shake + o.shake) * m;
   const x = sh * (Math.sin(T * 93) + Math.sin(T * 51.7)) / 2, y = sh * (Math.sin(T * 79) + Math.sin(T * 63.1)) / 2;
-  mainEl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${((v.rot + o.rot + o.spin) * m).toFixed(2)}deg) scale(${(1 + (v.zoom - 1 + o.punch) * m).toFixed(4)})`;
+  mainEl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${((v.rot + o.rot) * m).toFixed(2)}deg) scale(${(1 + (v.zoom - 1 + o.punch) * m).toFixed(4)})`;
   fxDark.style.opacity = v.dark.toFixed(3);
   fxBlk.style.opacity = v.blk;
   lbT.style.transform = lbB.style.transform = `scaleY(${v.lb.toFixed(3)})`;
@@ -900,47 +925,48 @@ function showPage(k){
   tiles = [...board.children];
   tiles[0].classList.add('now');
   board.getAnimations && board.getAnimations().forEach(a => a.cancel());
-  anim(board, [{transform: 'scale(1.08)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: p.items.length === 1 ? 160 : 110, easing: 'cubic-bezier(.2,.9,.3,1)'});
+  anim(board, [{transform: 'translateX(40px) scale(.98)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 180, easing: 'cubic-bezier(.2,.9,.3,1)'});
 }
-function press(codes, hold, T){
-  for (const c of codes) {
-    SH.rel = SH.rel.filter(r => r.c !== c);
-    const el = keyEl[c];
-    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-    SH.rel.push({c, t: T + hold});
-  }
+function press(codes, hold, T, bad){
+  codes.forEach((c, i) => {
+    const d = i ? .004 + Math.random() * .014 : 0, id = Math.random();
+    SH.kev.push({c, t: T + d, on: true, id, bad: bad && bad.includes(c)}, {c, t: T + d + hold, on: false, id});
+  });
 }
-function playNote(n, T){
+function playEv(e, T){
+  const n = e.n;
   if (n.pi !== SH.pi) return;
   const p = SH.pages[n.pi], el = tiles[n.i], one = p.items.length === 1, hold = Math.min(.11, p.step * SPB * .6);
-  if (n.res === 'm') {
-    const w = n.keys.map(k => ROT90[k]).find(k => !n.keys.includes(k)) || ROT90[ROT90[n.keys[0]]], kb = keyEl[w];
-    press([w], hold, T);
-    kb.classList.remove('bad'); void kb.offsetWidth; kb.classList.add('bad');
-    setTimeout(() => kb.classList.remove('bad'), 300);
-    el.classList.add('miss'); p.miss = true;
-    S.combo = 0; SH.cnt.m++;
+  if (e.k === 'miss') {
+    // same rules as the game: the wrong chord, MISS, combo gone, input locked, the tile stays
+    const wrong = confuse(n.it);
+    press(wrong, hold, T, wrong.filter(k => !n.keys.includes(k)));
+    p.miss = true; S.combo = 0; SH.cnt.m++;
+    lockUntil = now() + LOCK;
     showJudge(-1);
-    imp('red', .9, .35, T); imp('shake', 10, .25, T);
-  } else {
-    const j = n.res === 'l' ? 1 : 2;
-    press(n.keys, hold, T);
-    S.combo++; SH.max = Math.max(SH.max, S.combo); SH.cnt[j === 2 ? 'p' : 'l']++;
-    S.score += Math.round(10 * n.keys.length * (1 + Math.min(S.combo, 40) / 10) * [1, 1.5, 2.5][j]);
-    ring(el, j); showJudge(j, j === 1 ? 'LATE' : '');
-    if (j === 2) burst(el);
-    anim(el, [{transform: `scale(${j === 2 ? 1.25 : 1.12})`}, {transform: 'scale(.9)'}], {duration: 140, easing: 'ease-out'});
-    const heavy = one || p.tag === 'heavy';
-    imp('punch', heavy ? .09 : .01, heavy ? .3 : .12, T);
-    if (heavy) { imp('rot', (n.i % 2 || (one && n.pi % 2) ? -1 : 1) * (one ? 6 : 3), .45, T); imp('shake', one ? 12 : 8, .3, T); }
-    if (S.combo % 100 === 0) bgText(S.combo);
+    imp('red', .9, .35, T); imp('shake', 8, .25, T);
+    anim(el, [{transform: 'translateX(0)'}, {transform: 'translateX(-10px)'}, {transform: 'translateX(9px)'}, {transform: 'translateX(-4px)'}, {transform: 'translateX(0)'}], {duration: 240});
+    renderInfo();
+    return;
   }
+  const j = n.res === 'l' ? 1 : 2;
+  press(n.keys, hold, T);
+  S.combo++; SH.max = Math.max(SH.max, S.combo); SH.cnt[j === 2 ? 'p' : 'l']++;
+  S.score += Math.round(10 * n.keys.length * (1 + Math.min(S.combo, 40) / 10) * [1, 1.5, 2.5][j]);
+  ring(el, j); showJudge(j, j === 1 ? 'LATE' : '');
+  if (j === 2) burst(el);
+  anim(el, [{transform: `scale(${j === 2 ? 1.25 : 1.12})`}, {transform: 'scale(.9)'}], {duration: 140, easing: 'ease-out'});
+  const heavy = one || p.tag === 'heavy' || n.last;
+  imp('punch', heavy ? .09 : .01, heavy ? .3 : .12, T);
+  if (heavy) { imp('rot', (n.i % 2 || (one && n.pi % 2) ? -1 : 1) * (one ? 5 : 3), .45, T); imp('shake', one ? 12 : 8, .3, T); }
+  if (S.combo % 100 === 0) bgText(S.combo);
   el.classList.add('done'); el.classList.remove('now');
   if (tiles[n.i + 1]) tiles[n.i + 1].classList.add('now');
   if (p.rows > 1 && (n.i + 1) % p.cols === 0) sweep(tiles[n.i + 1 - p.cols]);
   if (n.i + 1 === p.items.length) {
     if (p.tag === 'chain' && !p.miss) { bgText(p.items.length); imp('flash', .25, .3, T); imp('lines', .7, .6, T); }
     else if (!one) anim(glow, [{opacity: 1}, {opacity: 0}], {duration: 300});
+    if (!n.last) anim(board, [{transform: 'none', opacity: 1}, {transform: 'translateX(-40px) scale(.98)', opacity: 0}], {duration: 160, delay: 60, easing: 'ease-in', fill: 'forwards'});
   }
   renderHud(); renderInfo();
 }
@@ -984,13 +1010,13 @@ function cue(name, T){
   else if (name === 'slam') slam(1, T);
   else if (name === 'slam2') { imp('inv', .9, .14, T); imp('lines', .8, .7, T); imp('shake', 16, .4, T); imp('punch', .1, .3, T); }
   else if (name === 'soft') imp('flash', .25, .3, T);
-  else if (name === 'mega') { slam(1.3, T); imp('spin', 360, 1.1, T); }
-  else if (name === 'mega2') { slam(1.2, T); imp('spin', -360, 1.1, T); }
+  else if (name === 'mega') slam(1.3, T);
+  else if (name === 'mega2') slam(1.2, T);
   else if (name === 'final') { imp('flash', 1, .9, T); imp('inv', 1, .15, T); imp('lines', 1, 1.6, T); imp('shake', 30, .7, T); imp('punch', .3, .6, T); }
   else if (name === 'result') showResult();
 }
 function showResult(){
-  const c = SH.cnt, N = SH.notes.length, acc = (c.p + c.l * .7) / N * 100;
+  const c = SH.cnt, acc = (c.p + c.l * .7) / (c.p + c.l + c.m) * 100;
   resEl.innerHTML = `<div class="acc">${acc.toFixed(2)}%</div>
     <div class="row"><span><b>${c.p}</b>PERFECT</span><span><b>${c.l}</b>LATE</span><span class="m"><b>${c.m}</b>MISS</span></div>
     <div class="mc">MAX COMBO ${SH.max} / SCORE ${S.score}</div>
