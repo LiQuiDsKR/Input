@@ -110,6 +110,8 @@ body.show #info{height:64px;font-size:60px;line-height:64px}
 #fx>#lines{inset:-30%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.2) 0 1.4deg,transparent 1.4deg 10deg);-webkit-mask:radial-gradient(circle,transparent 16%,#000 46%);mask:radial-gradient(circle,transparent 16%,#000 46%)}
 #fx>.lb{inset:auto 0;height:13vh;background:#000;opacity:1;transform:scaleY(0)}
 #fx>#lbT{top:0;transform-origin:top}#fx>#lbB{bottom:0;transform-origin:bottom}
+#load{position:fixed;left:0;top:0;width:100%;height:3px;z-index:9;background:var(--face);transform-origin:left;transform:scaleX(0);transition:transform .2s;pointer-events:none}
+#load[hidden]{display:none}
 #inv{position:fixed;inset:0;z-index:7;pointer-events:none;background:#fff;mix-blend-mode:difference;opacity:0}
 #big{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:400 clamp(90px,22vw,300px)/1 var(--disp);letter-spacing:.02em;opacity:0}
 #big small{display:block;margin-top:10px;font:500 14px var(--kr);letter-spacing:.12em;color:#8a8a8a}
@@ -159,6 +161,7 @@ body.show #info{height:64px;font-size:60px;line-height:64px}
 <div id="gate"><h2>Input</h2><div id="gbtn"><button id="play" aria-label="시작"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button><button id="demo" aria-label="자동 플레이"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg></button></div><p id="credit"></p></div>
 <div id="fx"><i id="dark"></i><i id="lines"></i><i id="blk"></i><i class="lb" id="lbT"></i><i class="lb" id="lbB"></i><div id="big"></div><i id="flash"></i><div id="res" hidden></div></div>
 <i id="inv"></i>
+<i id="load"></i>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -286,7 +289,32 @@ function ain(){
   loadTrack();
 }
 // ---- background track ----
-fetch(TRACK.src).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { A.raw = b; loadTrack(); } else A.nofile = true; }).catch(() => { A.nofile = true; });
+// Downloaded with progress (bar at the top of the screen); the credit appears once the file is in.
+const LOAD = {got: 0, total: 0, done: false}, loadEl = $('#load');
+const loadPct = () => LOAD.done ? 1 : LOAD.total ? LOAD.got / LOAD.total : Math.min(.9, LOAD.got / 4e6);
+(async () => {
+  try {
+    const r = await fetch(TRACK.src);
+    if (!r.ok) throw new Error(r.status);
+    LOAD.total = +r.headers.get('content-length') || 0;
+    let b;
+    if (r.body && r.body.getReader) {
+      const rd = r.body.getReader(), parts = [];
+      for (;;) {
+        const {done, value} = await rd.read();
+        if (done) break;
+        parts.push(value); LOAD.got += value.length;
+        loadEl.style.transform = `scaleX(${loadPct().toFixed(3)})`;
+      }
+      const u = new Uint8Array(LOAD.got);
+      let o = 0;
+      for (const x of parts) { u.set(x, o); o += x.length; }
+      b = u.buffer;
+    } else b = await r.arrayBuffer();
+    A.raw = b; $('#credit').textContent = TRACK.credit; loadTrack();
+  } catch (e) { A.nofile = true; }
+  LOAD.done = true; loadEl.hidden = true;
+})();
 function loadTrack(){
   if (!A.live || !A.raw) return;
   const raw = A.raw; A.raw = null;
@@ -873,7 +901,13 @@ function missSnd(at){
 // visuals, run every frame against the audio clock
 function showFrame(){
   if (!SH) return;
-  if (SH.wait) { if (A.buf || A.nofile || !A.live || performance.now() - SH.wait > 5000) beginShow(); return; }
+  if (SH.wait) {
+    // Wait for the song however long the download takes; the synth beat stands in only if the file cannot be loaded.
+    if (A.buf || A.nofile || !A.live || performance.now() - SH.wait > 60000) { beginShow(); return; }
+    const pc = Math.round(loadPct() * 100);
+    if (SH.pc !== pc) { SH.pc = pc; big.innerHTML = `<div>INPUT<small>${pc}%</small></div>`; big.style.opacity = .35; }
+    return;
+  }
   const T = now() - lat(), bt = (T - SH.t0) / SPB, bf = SHOW.from + bt / 4;
   while (SH.pi + 1 < SH.pages.length && T >= SH.pages[SH.pi + 1].show) showPage(++SH.pi);
   while (SH.ei < SH.ev.length && T >= SH.ev[SH.ei].at) playEv(SH.ev[SH.ei++], T);
