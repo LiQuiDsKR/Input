@@ -85,6 +85,48 @@ body:not(.let) .wl,body.let .nl{display:none}
 #gate h2{margin:0;font:400 clamp(72px,18vw,160px)/.9 var(--disp);letter-spacing:.01em}
 #play{width:88px;height:88px;border:0;border-radius:4px;background:var(--face);cursor:pointer;display:grid;place-items:center}
 #play svg{width:36px;height:36px;fill:var(--ink);margin-left:6px}
+#gbtn{display:flex;gap:14px}
+#demo{width:88px;height:88px;border:1px solid #3a3a3a;border-radius:4px;background:none;cursor:pointer;display:grid;place-items:center}
+#demo svg{width:30px;height:30px;fill:var(--red)}
+#demo:focus-visible{outline:2px solid var(--face);outline-offset:4px}
+#brand{display:flex;align-items:center;gap:14px}
+#rec{display:none;align-items:center;gap:8px;font:400 17px/1 var(--disp);letter-spacing:.14em}
+#rec::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);animation:blink 1s steps(1) infinite}
+body.show #rec{display:flex}
+body.show #pips,body.show #dots,body.show #bar{visibility:hidden}
+body.show main{transform-origin:50% 42%}
+body.show .tile{transition:transform 60ms,opacity 90ms}
+body.show .one .tile.done{opacity:1;transform:scale(.94)}
+body.show .key.on{background:#fff;box-shadow:0 0 22px rgba(255,255,255,.55)}
+body.show #info{height:64px;font-size:60px;line-height:64px}
+.tile.miss{opacity:.6}
+.tile.miss::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 44%,var(--red) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--red) 44% 56%,transparent 56%)}
+.pt{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:var(--face);pointer-events:none}
+.sweep{position:absolute;left:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85) 50%,transparent)}
+#bgt{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:400 clamp(160px,34vw,460px)/1 var(--disp);color:var(--face);opacity:0;pointer-events:none;white-space:nowrap}
+#fx{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+#fx>i{position:absolute;inset:0;opacity:0}
+#dark{background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(0,0,0,.5),#000 75%)}
+#blk{background:#000}
+#flash{background:#fff}
+#fx>#lines{inset:-30%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.2) 0 1.4deg,transparent 1.4deg 10deg);-webkit-mask:radial-gradient(circle,transparent 16%,#000 46%);mask:radial-gradient(circle,transparent 16%,#000 46%)}
+#fx>.lb{inset:auto 0;height:13vh;background:#000;opacity:1;transform:scaleY(0)}
+#fx>#lbT{top:0;transform-origin:top}#fx>#lbB{bottom:0;transform-origin:bottom}
+#inv{position:fixed;inset:0;z-index:7;pointer-events:none;background:#fff;mix-blend-mode:difference;opacity:0}
+#big{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:400 clamp(90px,22vw,300px)/1 var(--disp);letter-spacing:.02em;opacity:0}
+#big small{display:block;margin-top:10px;font:500 14px var(--kr);letter-spacing:.12em;color:#8a8a8a}
+#res{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;pointer-events:auto}
+#res[hidden]{display:none}
+#res .acc{font:400 clamp(64px,14vw,150px)/1 var(--disp);letter-spacing:.01em}
+#res .row{display:flex;gap:32px;font:400 18px/1.2 var(--disp);letter-spacing:.12em;color:#9a9a9a}
+#res .row b{display:block;font-size:42px;font-weight:400;color:var(--face);letter-spacing:.02em}
+#res .row .m b{color:var(--red)}
+#res .mc{font:400 18px var(--disp);letter-spacing:.12em;color:var(--mut)}
+#res nav{display:flex;gap:14px;margin-top:8px}
+#res button{width:64px;height:64px;border:0;border-radius:4px;background:var(--face);cursor:pointer;display:grid;place-items:center}
+#res button svg{width:28px;height:28px;fill:var(--ink)}
+#res button:focus-visible{outline:2px solid var(--face);outline-offset:4px}
+@keyframes blink{50%{opacity:0}}
 @keyframes ping{from{opacity:1;transform:scale(.96)}to{opacity:0;transform:scale(1.18)}}
 @keyframes shake{25%{transform:translate(-4px,0)}75%{transform:translate(4px,0)}}
 @keyframes breathe{50%{opacity:.25}}
@@ -97,7 +139,7 @@ body:not(.let) .wl,body.let .nl{display:none}
 <div id="glow"></div>
 <div id="vig"></div>
 <header>
-  <h1>Input</h1>
+  <div id="brand"><h1>Input</h1><span id="rec">AUTO</span></div>
   <nav id="pips"></nav>
   <div id="hud">
     <div id="score">0</div>
@@ -107,6 +149,7 @@ body:not(.let) .wl,body.let .nl{display:none}
 <main>
   <div id="stage">
     <div id="ret"></div>
+    <div id="bgt"></div>
     <div id="sheet"><div id="board"></div><div id="bar"><i></i><b id="pen"></b></div></div>
     <div id="meter"><i></i><i></i><i></i><i></i></div>
     <div id="dots"></div>
@@ -115,7 +158,9 @@ body:not(.let) .wl,body.let .nl{display:none}
   </div>
   <div id="pads"><div class="pad" id="padL"></div><div class="pad" id="padR"></div></div>
 </main>
-<div id="gate"><h2>Input</h2><button id="play" aria-label="시작"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button><p id="credit"></p></div>
+<div id="gate"><h2>Input</h2><div id="gbtn"><button id="play" aria-label="시작"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button><button id="demo" aria-label="자동 플레이"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg></button></div><p id="credit"></p></div>
+<div id="fx"><i id="dark"></i><i id="lines"></i><i id="blk"></i><i class="lb" id="lbT"></i><i class="lb" id="lbB"></i><div id="big"></div><i id="flash"></i><div id="res" hidden></div></div>
+<i id="inv"></i>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -189,7 +234,7 @@ const PEN = 1.2;                  // seconds taken off the page timer per mistak
 const PERFECT = .045, GOOD = .095; // distance from the beat for timing grades
 // Background track. If the file is missing the built-in synth plays instead.
 // bpm and offset (time of the first downbeat, seconds) keep the judgement grid on the music.
-const TRACK = {src: 'audio/bgm.mp3', bpm: 180, offset: .0286, credit: 'Jim Yosef - Samurai [NCS Release]'};
+const TRACK = {src: 'audio/bgm.mp3', bpm: 180, offset: .070, credit: 'Jim Yosef - Samurai [NCS Release]'};
 
 // ---- state ----
 const S = {ch: 0, pg: 0, score: 0, combo: 0, best: 0, reached: 0, mode: 'play', retry: 0, endN: 0};
@@ -222,7 +267,7 @@ document.querySelectorAll('.key').forEach(b => {
 const clearHints = () => { for (const k in keyEl) keyEl[k].classList.remove('hint'); };
 
 // ---- audio: one clock for music, visuals and judgement ----
-const A = {raw: null, buf: null, src: null, tf: null, track: false, ctx: null, live: false, out: null, lp: null, mus: null, fx: null, noise: null, on: true};
+const A = {nofile: false, raw: null, buf: null, src: null, tf: null, track: false, ctx: null, live: false, out: null, lp: null, mus: null, fx: null, noise: null, on: true};
 const now = () => A.live ? A.ctx.currentTime : ft;
 const lat = () => A.live ? (A.ctx.outputLatency || A.ctx.baseLatency || 0) : 0;
 function ain(){
@@ -243,16 +288,21 @@ function ain(){
   loadTrack();
 }
 // ---- background track ----
-fetch(TRACK.src).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { A.raw = b; loadTrack(); } }).catch(() => {});
+fetch(TRACK.src).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { A.raw = b; loadTrack(); } else A.nofile = true; }).catch(() => { A.nofile = true; });
 function loadTrack(){
   if (!A.live || !A.raw) return;
   const raw = A.raw; A.raw = null;
-  A.ctx.decodeAudioData(raw).then(buf => { A.buf = buf; startTrack(); }).catch(() => {});
+  A.ctx.decodeAudioData(raw).then(buf => { A.buf = buf; if (!SH) startTrack(); }).catch(() => { A.nofile = true; });
+}
+function trackBus(){
+  if (A.tf) return;
+  A.tf = A.ctx.createBiquadFilter(); A.tf.type = 'lowpass'; A.tf.frequency.value = 18000;
+  const g = A.ctx.createGain(); g.gain.value = 1.6; A.tf.connect(g); g.connect(A.lp);
 }
 function startTrack(){
   const c = A.ctx, bar = 240 / TRACK.bpm, s = c.createBufferSource();
   if (A.src) { try { A.src.stop(); } catch (e) {} }
-  if (!A.tf) { A.tf = c.createBiquadFilter(); A.tf.type = 'lowpass'; A.tf.frequency.value = 18000; const g = c.createGain(); g.gain.value = 1.6; A.tf.connect(g); g.connect(A.lp); }
+  trackBus();
   s.buffer = A.buf; s.loop = true; s.loopStart = TRACK.offset;
   s.loopEnd = TRACK.offset + Math.floor((A.buf.duration - TRACK.offset) / bar) * bar;
   s.connect(A.tf);
@@ -299,13 +349,14 @@ const arp = (at, f, v) => tone(at, {type: 'square', f, v, a: .002, d: .06, lp: 3
 
 // 0 calm (results), 1 learning page, 2 timed page, 3 timed page running out
 function mood(){
+  if (S.mode === 'show') return 2;
   if (S.mode === 'over' || !page) return 0;
   if (!page.timed || page.done) return 1;
   return (page.dl - t) / page.win < .25 ? 3 : 2;
 }
 function music(st, at){
   if (!A.live) return;
-  if (A.track) { if (st % 4 === 0) A.tf.frequency.setTargetAtTime([600, 1500, 18000, 18000][mood()], at, .25); return; }
+  if (A.track) { if (st % 4 === 0 && !SH) A.tf.frequency.setTargetAtTime([600, 1500, 18000, 18000][mood()], at, .25); return; }
   const m = mood(), s = st % 16, b = (st >> 4) & 3, ch = PROG[b], r = ROOT[b], s16 = 15 / bpm;
   if (s === 0) pad(at, ch, m < 2 ? .045 : .025, s16 * 15);
   if (m === 0) { if (s === 0) kick(at, .35); return; }
@@ -336,6 +387,7 @@ function schedule(){
     if (st % 4 === 0) { QB.push(at); if (QB.length > 8) QB.shift(); VQ.push({at: at + lat(), k: (st >> 2) & 3}); }
     SEQ.next += 15 / bpm; SEQ.step++;
   }
+  showSched(T);
 }
 function grid32(T){
   const s32 = 7.5 / bpm;
@@ -427,6 +479,7 @@ function hint(){
   if (p.k === 'c' && page.items.length === 1) tiles[0].firstElementChild.innerHTML = glyph(p, 1, false);
 }
 function down(code){
+  if (SH) return;
   t = now();
   if (held.has(code)) return;
   held.add(code); keyEl[code].classList.add('on');
@@ -456,8 +509,8 @@ function ring(el, j){
   const a = r.animate([{transform: 'scale(1)', opacity: 1}, {transform: `scale(${j === 2 ? 1.7 : j ? 1.4 : 1.25})`, opacity: 0}], {duration: j === 2 ? 420 : 280, easing: 'ease-out'});
   a.onfinish = () => r.remove();
 }
-function showJudge(j){
-  judgeEl.textContent = j === 2 ? 'PERFECT' : j === 1 ? 'GOOD' : j < 0 ? 'MISS' : '';
+function showJudge(j, lab){
+  judgeEl.textContent = lab || (j === 2 ? 'PERFECT' : j === 1 ? 'GOOD' : j < 0 ? 'MISS' : '');
   judgeEl.className = j === 1 ? 'g' : j < 0 ? 'm' : '';
   if (j) anim(judgeEl, [{opacity: 1, transform: 'translateY(4px) scale(1.25)'}, {opacity: 1, transform: 'none', offset: .3}, {opacity: 0, transform: 'translateY(-6px)'}], {duration: 520, easing: 'ease-out'});
 }
@@ -581,10 +634,376 @@ function frame(ms){
     for (let i = 0; i < later.length;) { if (later[i].at <= t) later.splice(i, 1)[0].fn(); else i++; }
     document.body.classList.toggle('lock', t < lockUntil);
     update();
+    showFrame();
   }
   requestAnimationFrame(frame);
 }
 setInterval(() => { if (!paused) { t = now(); schedule(); } }, 25);
+
+// ---- showcase: scripted auto-play over the track, cut like a highlight reel ----
+// Runs bars 65-148 of the track. Notes, camera moves and effects are placed on the song's bar grid.
+const SHOW = {from: 65};
+const SPB = 60 / TRACK.bpm;
+// Accent strength per 16th note (0-9), measured from the track for bars 65-148. K: kick band, N: snare band.
+const ACC_K = '720111101000100001000000000001011532310111111000101010110101111111000000000100011210010000100112100010110111111110000110121111001000000001100111011210000000011100110000122101111011111111111101210001000000000111011100100000011112101111100000000011210111111100000101000111100100011100100231099094562264692387246735586428256727170853223615385663481567464979792547424418317956632931253823592685595333233669376446225529944927514695532722494825292414295564478548834325255916223732434438292671566443273287576538134409554924354349773226671698346024313234415343514231211112120111211120111011111101112112100101110100100011020111001110101102021001001011100110111110100110110001010100111113010100101011100101110111110120020101101020011010100100010011110201010011101011010201010101010000100000000000000001100000094726867770010445572658595037696757268776603535434705436490558374871666544011037667265747502858574727887780464566771776676022145647245545500005766726585840265858471577656035354447176575905492759715444430110345571657474027586950231241113223243133322332001029471555554011016447155648403857464738988870353544470783636053936487166656500115566726586740265856472677666045456677044434302324566716655550210343372658585038675747156554505634534709836360589585762655555010015547254658402768684058987770353356703664665034242976405313233232022212211000000000';
+const ACC_N = '000000000000000000000000000000008200001031101010121111010110100021000011410100102100000030100100201001003210010022111110211110011111011041101002100101110110102132011010411110102211111101111000310100105011101021010100300100001110101041111010220211111111110111010021111010003100001112102410913241533434403144325432322122250224331535224408031213203245060430312141436162220312433532343213341333133322422353234050224324515221324043343112231453512404504722233422554051260433244224324334312254512234432143226133327034431134312363223202545501522233230243004204432442344150116053403232413041707040608070605242412020221120722230226342312180332141417043205101402624114364414213444231534142526615652064606152425181828331719092716050738150847070616363449262845381518233534424527052414020403031103120422132600000009143111591232042906253428155525380624143924141419133722293326322726553348032314280618353726245336165235181624353613292409055233370444342912221429071324491555344717332159231405391446114915333228263536790222231906145229045223280919091817473544094337210302120925422328225664151525444925242457243263492563644915440427254253273342223936312315182343293374275919245259243401360451424336332429255352282536632523545419174506573634435944449148056234282544452123141439264513493744282856355222223333434245311343284145442543340102100000000000000000000000000';
+let SH = null;
+const mainEl = $('main'), bgt = $('#bgt'), big = $('#big'), resEl = $('#res');
+const fxDark = $('#dark'), fxBlk = $('#blk'), fxFlash = $('#flash'), fxInv = $('#inv'), fxLines = $('#lines'), lbT = $('#lbT'), lbB = $('#lbB');
+
+function rng(a){ return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+
+// Pages in song order. pg(cols, rows, beats per note, generator or fixed list, tag)
+function chart(){
+  const R = rng(20261218), pk = a => a[R() * a.length | 0];
+  const arrow = pd => ({k: 'a', h: R() < .5 ? 'L' : 'R', d: pk(R() < pd ? D4 : C4)});
+  const clock = pf => ({k: 'c', n: pk(NUMS), flip: R() < pf});
+  const G = {s: () => R() < .5 ? arrow(.5) : clock(.3), f: () => arrow(.35), h: () => clock(.45)};
+  const Ar = (h, d) => ({k: 'a', h, d}), Cl = (n, flip = false) => ({k: 'c', n, flip});
+  const pages = [];
+  let b = 0;
+  const at = bar => { const nb = (bar - SHOW.from) * 4; if (b > nb + 1e-6) console.warn('showcase chart runs past bar', bar); b = nb; };
+  const pg = (cols, rows, step, gen, tag = '') => {
+    const items = [];
+    for (let i = 0; i < cols * rows; i++) {
+      let p, k = 0;
+      do p = Array.isArray(gen) ? gen[i] : gen(); while (!Array.isArray(gen) && i > 0 && enc(p) === enc(items[i - 1]) && ++k < 9);
+      items.push(p);
+    }
+    pages.push({cols, rows, step, b0: b, items, tag});
+    b += cols * rows * step;
+  };
+  const rep = (n, ...a) => { for (let i = 0; i < n; i++) pg(...a); };
+  at(67);  [Ar('R', 'N'), Ar('L', 'E'), Ar('R', 'NE'), Ar('L', 'SW'), Cl(4), Cl(10), Cl(7, true), Cl(2, true)].forEach(p => pg(1, 1, 2, [p], 'solo'));
+  at(71);  rep(4, 4, 1, 1, G.s);
+  at(75);  rep(2, 4, 2, 1, G.s);
+  at(79);  rep(3, 8, 1, .5, G.s);
+  at(82);  pg(4, 2, .25, G.f, 'roll'); b += 2;
+  at(83);  pg(8, 2, .5, G.s); pg(4, 2, .5, G.s); pg(4, 1, .5, G.s); pg(4, 1, .25, G.f, 'roll'); b += 1;
+  at(87);  pg(8, 2, .5, G.s); rep(2, 4, 2, .5, G.s);
+  at(91);  pg(8, 2, .5, G.s); pg(4, 1, 1, G.h, 'heavy'); pg(4, 2, .5, G.s);
+  at(95);  pg(8, 2, .5, G.s); pg(8, 1, .5, G.s); pg(4, 1, .5, G.s); pg(8, 1, .25, G.f, 'roll');
+  at(99);  rep(4, 4, 1, 1, G.h, 'heavy');
+  at(103); rep(2, 4, 2, 1, G.s);
+  at(107); rep(2, 8, 1, .5, G.s);
+  at(109); rep(4, 4, 2, .25, G.f, 'roll');
+  at(111); rep(2, 8, 2, .25, G.f, 'roll');
+  at(113); pg(1, 1, 4, [Cl(12)], 'solo');
+  at(114); [Cl(3), Cl(6), Cl(9), Cl(12)].forEach(p => pg(1, 1, 1, [p], 'count'));
+  at(115); pg(8, 4, .5, G.s, 'chain');
+  at(119); pg(8, 2, .5, G.s); pg(4, 2, .5, G.s); pg(4, 1, .5, G.s); pg(4, 2, .25, G.f, 'roll');
+  at(123); pg(8, 4, .5, G.s, 'chain');
+  at(127); pg(8, 2, .5, G.s); pg(4, 2, 1, G.h, 'heavy');
+  at(131); pg(8, 4, .5, G.s, 'chain');
+  at(135); pg(8, 2, .5, G.s); rep(2, 4, 2, .5, G.s); pg(8, 2, .5, G.s); rep(2, 8, 2, .25, G.f, 'roll');
+  at(143); pg(8, 4, .5, G.s, 'chain');
+  at(147); pg(1, 1, 4, [Cl(12, true)], 'last');
+
+  const notes = [];
+  pages.forEach((p, pi) => p.items.forEach((it, i) => notes.push({pi, i, b: p.b0 + i * p.step, keys: [...req(it)], res: 'p', late: 0})));
+  // Human touch: about 3.6% late hits and 1.2% misses, never in the solo shots or the 32-note chains
+  // (one late hit is allowed in the third chain), never on a page's first or last note.
+  // Misses stay before the final drop so the combo can climb through it.
+  const chains = pages.filter(p => p.tag === 'chain');
+  const open = n => { const p = pages[n.pi]; return n.i > 0 && !['solo', 'count', 'last'].includes(p.tag) && (p.tag !== 'chain' || p === chains[2]); };
+  const far = (n, set, d) => set.every(m => Math.abs(notes.indexOf(m) - notes.indexOf(n)) >= d);
+  const miss = [], late = [];
+  for (let k = 0; miss.length < Math.round(notes.length * .012) && k < 5000; k++) {
+    const n = pk(notes);
+    if (open(n) && n.b < (113 - SHOW.from) * 4 && pages[n.pi].tag !== 'chain' && (pages[n.pi].tag === 'roll' || R() < .4) && far(n, miss, 30)) { n.res = 'm'; miss.push(n); }
+  }
+  for (let k = 0; late.length < Math.round(notes.length * .036) && k < 5000; k++) {
+    const n = pk(notes);
+    if (open(n) && n.res === 'p' && n.i < pages[n.pi].items.length - 1 && far(n, late, 5) && far(n, miss, 3) && (pages[n.pi].tag !== 'chain' || !late.some(m => m.pi === n.pi))) { n.res = 'l'; n.late = .05 + R() * .035; late.push(n); }
+  }
+  notes.forEach(n => { if (n.res === 'p') n.jit = (R() - .5) * .02; });
+  return {pages, notes};
+}
+
+// Camera, darkness and letterbox keyframes: [bar, values, beats to ease into them]
+const KV0 = {rot: 0, zoom: 1, dark: 0, lb: 0, shake: 0, blk: 0};
+const KF = [
+  [65, {dark: .85, lb: 1, zoom: 1.2}, 0],
+  [67, {dark: .2, lb: .45, zoom: 1}, 0],
+  [71, {dark: .1, lb: .25}, 8],
+  [75, {rot: -2}, 8],
+  [79, {rot: 2, dark: .05, lb: 0}, 8],
+  [81, {dark: .4, zoom: 1.05}, 4],
+  [82.5, {dark: .8, zoom: 1.22, rot: -8, lb: .8, shake: 2}, 2],
+  [83, {dark: 0, zoom: 1, rot: 0, lb: 0, shake: 0}, 0],
+  [87, {rot: 3}, 1], [91, {rot: -3}, 1], [95, {rot: 3}, 1], [97, {rot: 0}, 2],
+  [99, {dark: .3, zoom: 1.04}, 2],
+  [99.5, {rot: 7, zoom: 1.1}, 54],
+  [107, {shake: 1.2, dark: .4}, 16],
+  [111, {shake: 2.5, dark: .5}, 8],
+  [113, {dark: .85, lb: .9, zoom: 1.3, rot: -6, shake: .8}, 4],
+  [114.875, {blk: 1}, 0],
+  [115, {blk: 0, dark: 0, lb: 0, zoom: 1, rot: 0, shake: 0}, 0],
+  [115.1, {rot: 5, zoom: 1.05}, 15],
+  [119, {rot: 0, zoom: 1}, 1],
+  [123, {rot: -5, zoom: 1.05}, 16],
+  [127, {rot: 0, zoom: 1}, 1],
+  [129, {dark: .55, lb: .6, rot: 4, zoom: 1.12}, 6],
+  [131, {dark: 0, lb: 0, rot: 0, zoom: 1}, 0],
+  [131.1, {rot: 6, zoom: 1.06}, 15],
+  [135, {rot: 0, zoom: 1}, 1],
+  [139, {rot: -3}, 1],
+  [141, {shake: 2.5, zoom: 1.08, rot: 0}, 8],
+  [143, {shake: 0, zoom: 1, rot: 0}, 0],
+  [143.1, {rot: 10, zoom: 1.1}, 15],
+  [147, {rot: 0, zoom: 1}, 0],
+  [147.5, {dark: .75, lb: 1}, 2],
+  [148, {blk: .9}, 2]
+];
+// One-shot visual cues and audio cues, by bar
+const CUE = [[65, 'title'], [67, 'cut'], [83, 'slam'], [99, 'soft'], [115, 'mega'], [123, 'slam2'], [131, 'slam'], [143, 'mega2'], [147, 'final'], [148.25, 'result']];
+const ACUE = [[82.5, 'lp', 1500, .35], [83, 'open'], [83, 'boom', .7], [113, 'lp', 1300, .5], [114.875, 'lp', 350, 0], [115, 'open'], [115, 'boom', 1], [123, 'boom', .5], [129, 'lp', 2600, .8], [131, 'open'], [131, 'boom', .7], [143, 'boom', .8], [147, 'boom', 1], [147.25, 'lp', 600, 1.5]];
+const energy = bf => bf < 67 ? 0 : bf < 83 ? .35 : bf < 99 ? 1 : bf < 113 ? .5 : bf < 115 ? .25 : bf >= 129 && bf < 131 ? .5 : bf < 147 ? 1.15 : .3;
+const ROT90 = {ArrowUp: 'ArrowRight', ArrowRight: 'ArrowDown', ArrowDown: 'ArrowLeft', ArrowLeft: 'ArrowUp', KeyW: 'KeyD', KeyD: 'KeyS', KeyS: 'KeyA', KeyA: 'KeyW'};
+
+function cam(bf){
+  const v = {...KV0};
+  for (const [b, p, d] of KF) {
+    if (b > bf) break;
+    const k = d ? clamp((bf - b) * 4 / d, 0, 1) : 1, e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
+    for (const key in p) v[key] += (p[key] - v[key]) * e;
+  }
+  return v;
+}
+const imp = (k, a, d, T) => SH.imp.push({k, a, d, t: T});
+
+function startShow(){
+  ain(); started = true;
+  if (paused) { paused = false; gate.hidden = true; resumedAt = performance.now(); if (A.live && A.ctx.state !== 'running') A.ctx.resume().catch(killAudio); }
+  try { window.focus(); } catch (e) {}
+  later.length = 0; busy = false; page = null; cur = null;
+  S.mode = 'show'; document.body.classList.add('show'); document.body.classList.remove('let');
+  board.innerHTML = ''; tiles = []; clearHints();
+  SH = {wait: performance.now()};
+}
+function beginShow(){
+  resetFx();
+  const T = now(), at = T + .3, {pages, notes} = chart();
+  SH = {t0: at, pages, notes, pi: -1, ni: 0, si: 0, ci: 0, ai: 0, aci: 0, imp: [], rel: [], cnt: {p: 0, l: 0, m: 0}, max: 0};
+  pages.forEach((p, k) => {
+    const prev = pages[k - 1], last = prev ? prev.b0 + (prev.items.length - 1) * prev.step : p.b0 - 2, gap = p.b0 - last;
+    p.show = at + (last + Math.min(gap / 2, 1)) * SPB;
+  });
+  notes.forEach(n => { n.at = at + n.b * SPB + n.late; n.vt = n.at + (n.jit || 0); });
+  bpm = TRACK.bpm;
+  if (A.live && A.buf) {
+    if (A.src) { try { A.src.stop(); } catch (e) {} }
+    const s = A.ctx.createBufferSource();
+    trackBus();
+    s.buffer = A.buf; s.connect(A.tf); s.start(at, TRACK.offset + SHOW.from * 240 / TRACK.bpm);
+    A.src = s; A.track = true; document.body.dataset.music = 'track'; $('#credit').textContent = TRACK.credit;
+    A.tf.frequency.cancelScheduledValues(T); A.tf.frequency.setValueAtTime(18000, T);
+  } else if (A.src) { try { A.src.stop(); } catch (e) {} A.src = null; A.track = false; }
+  if (A.live) { A.lp.frequency.cancelScheduledValues(T); A.lp.frequency.setValueAtTime(18000, T); }
+  SEQ.next = at; SEQ.step = 0; QB.length = 0; VQ.length = 0;
+  S.score = 0; S.combo = 0; renderHud(); renderInfo();
+  board.innerHTML = ''; tiles = []; sheet.classList.add('one');
+}
+function exitShow(play){
+  if (!SH) return;
+  SH = null; S.mode = 'play';
+  document.body.classList.remove('show');
+  resetFx();
+  sheet.style.width = '';
+  for (const k in keyEl) keyEl[k].classList.remove('on', 'bad');
+  if (A.live) { A.lp.frequency.cancelScheduledValues(0); A.lp.frequency.value = 18000; }
+  if (A.live && A.buf) startTrack(); else { if (A.src) { try { A.src.stop(); } catch (e) {} A.src = null; } A.track = false; }
+  reset(); buildPage();
+  if (!play) pause();
+}
+function resetFx(){
+  mainEl.style.transform = '';
+  for (const e of [fxDark, fxBlk, fxFlash, fxInv, fxLines, vig]) e.style.opacity = '';
+  lbT.style.transform = lbB.style.transform = '';
+  for (const e of [big, bgt, resEl]) e.getAnimations && e.getAnimations().forEach(a => a.cancel());
+  big.style.opacity = ''; resEl.hidden = true;
+}
+
+// sounds, scheduled ahead on the audio clock so they sit exactly on the grid
+function showSched(T){
+  if (!SH || SH.wait || !A.live) return;
+  const N = SH.notes;
+  while (SH.si < N.length && N[SH.si].at <= T + .12) {
+    const n = N[SH.si++];
+    if (n.at < T - .05) continue;
+    if (n.res === 'm') missSnd(n.at); else hitSnd(n.at, n);
+  }
+  while (SH.aci < ACUE.length) {
+    const [bar, kind, a, tc] = ACUE[SH.aci], at = SH.t0 + (bar - SHOW.from) * 4 * SPB;
+    if (at > T + .12) break;
+    SH.aci++;
+    const F = (A.track ? A.tf : A.lp).frequency;
+    if (kind === 'lp') { F.cancelScheduledValues(at); if (tc) F.setTargetAtTime(a, at, tc); else F.setValueAtTime(a, at); }
+    else if (kind === 'open') { F.cancelScheduledValues(at); F.setValueAtTime(18000, at); }
+    else { tone(at, {type: 'sine', f: 130, f1: 32, v: .45 * a, a: .002, d: .7, bus: A.fx}); hiss(at, {v: .25 * a, d: .6, type: 'lowpass', f: 1800, bus: A.fx}); }
+  }
+}
+function hitSnd(at, n){
+  const c = n.keys.length, p = SH.pages[n.pi];
+  tone(at, {type: 'sine', f: n.res === 'l' ? 1500 : 2300, v: .06 + .015 * c, a: .001, d: .05, bus: A.fx});
+  hiss(at, {v: .045 + .015 * c, d: .03, f: 6500, bus: A.fx});
+  if (p.items.length === 1 || p.tag === 'heavy') tone(at, {type: 'sine', f: 95, f1: 45, v: .3, a: .002, d: .16, bus: A.fx});
+}
+function missSnd(at){
+  tone(at, {type: 'sawtooth', f: 120, f1: 50, v: .16, a: .002, d: .22, bus: A.fx, lp: 900});
+  hiss(at, {v: .14, d: .08, type: 'bandpass', f: 500, q: 1.2, bus: A.fx});
+  A.lp.frequency.cancelScheduledValues(at); A.lp.frequency.setValueAtTime(420, at); A.lp.frequency.exponentialRampToValueAtTime(18000, at + .45);
+}
+
+// visuals, run every frame against the audio clock
+function showFrame(){
+  if (!SH) return;
+  if (SH.wait) { if (A.buf || A.nofile || !A.live || performance.now() - SH.wait > 5000) beginShow(); return; }
+  const T = now() - lat(), bt = (T - SH.t0) / SPB, bf = SHOW.from + bt / 4;
+  while (SH.pi + 1 < SH.pages.length && T >= SH.pages[SH.pi + 1].show) showPage(++SH.pi);
+  while (SH.ni < SH.notes.length && T >= SH.notes[SH.ni].vt) playNote(SH.notes[SH.ni++], T);
+  while (SH.ci < CUE.length && bf >= CUE[SH.ci][0]) cue(CUE[SH.ci++][1], T);
+  const st = Math.floor(bt * 4);
+  while (SH.ai <= st && SH.ai < ACC_K.length) accent(SH.ai++, T);
+  for (let i = 0; i < SH.rel.length;) { const r = SH.rel[i]; if (T >= r.t) { keyEl[r.c].classList.remove('on'); SH.rel.splice(i, 1); } else i++; }
+  camera(T, bf);
+}
+function camera(T, bf){
+  const v = cam(bf), o = {punch: 0, rot: 0, shake: 0, flash: 0, inv: 0, lines: 0, spin: 0, red: 0};
+  SH.imp = SH.imp.filter(i => T - i.t < i.d);
+  for (const i of SH.imp) { const k = clamp((T - i.t) / i.d, 0, 1); o[i.k] += i.a * (i.k === 'spin' ? (1 - k) ** 3 : (1 - k) ** 2); }
+  const m = reduce ? 0 : 1, sh = (v.shake + o.shake) * m;
+  const x = sh * (Math.sin(T * 93) + Math.sin(T * 51.7)) / 2, y = sh * (Math.sin(T * 79) + Math.sin(T * 63.1)) / 2;
+  mainEl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${((v.rot + o.rot + o.spin) * m).toFixed(2)}deg) scale(${(1 + (v.zoom - 1 + o.punch) * m).toFixed(4)})`;
+  fxDark.style.opacity = v.dark.toFixed(3);
+  fxBlk.style.opacity = v.blk;
+  lbT.style.transform = lbB.style.transform = `scaleY(${v.lb.toFixed(3)})`;
+  fxFlash.style.opacity = Math.min(reduce ? .3 : .95, o.flash).toFixed(3);
+  fxInv.style.opacity = (reduce ? 0 : Math.min(1, o.inv)).toFixed(3);
+  fxLines.style.opacity = Math.min(1, o.lines).toFixed(3);
+  fxLines.style.transform = `rotate(${(T * 25 % 360).toFixed(1)}deg)`;
+  vig.style.opacity = Math.min(1, o.red).toFixed(3);
+}
+function fit(p){
+  const gap = p.cols > 1 ? clamp(innerWidth * .012, 6, 10) : 0;
+  const aw = innerWidth - 40, ah = innerHeight - $('header').offsetHeight - $('#pads').offsetHeight - 190;
+  const cap = p.items.length === 1 ? 250 : p.cols <= 4 ? 140 : 116;
+  const ts = Math.max(28, Math.min(cap, (aw - gap * (p.cols - 1)) / p.cols, (ah - gap * (p.rows - 1)) / p.rows));
+  sheet.style.width = (ts * p.cols + gap * (p.cols - 1)).toFixed(1) + 'px';
+}
+function showPage(k){
+  const p = SH.pages[k];
+  sheet.classList.toggle('one', p.items.length === 1);
+  sheet.style.setProperty('--cols', p.cols);
+  fit(p);
+  board.innerHTML = p.items.map(it => `<div class="tile" data-p="${enc(it)}"><svg viewBox="0 0 100 100">${glyph(it)}</svg></div>`).join('');
+  tiles = [...board.children];
+  tiles[0].classList.add('now');
+  board.getAnimations && board.getAnimations().forEach(a => a.cancel());
+  anim(board, [{transform: 'scale(1.08)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: p.items.length === 1 ? 160 : 110, easing: 'cubic-bezier(.2,.9,.3,1)'});
+}
+function press(codes, hold, T){
+  for (const c of codes) {
+    SH.rel = SH.rel.filter(r => r.c !== c);
+    const el = keyEl[c];
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    SH.rel.push({c, t: T + hold});
+  }
+}
+function playNote(n, T){
+  if (n.pi !== SH.pi) return;
+  const p = SH.pages[n.pi], el = tiles[n.i], one = p.items.length === 1, hold = Math.min(.11, p.step * SPB * .6);
+  if (n.res === 'm') {
+    const w = n.keys.map(k => ROT90[k]).find(k => !n.keys.includes(k)) || ROT90[ROT90[n.keys[0]]], kb = keyEl[w];
+    press([w], hold, T);
+    kb.classList.remove('bad'); void kb.offsetWidth; kb.classList.add('bad');
+    setTimeout(() => kb.classList.remove('bad'), 300);
+    el.classList.add('miss'); p.miss = true;
+    S.combo = 0; SH.cnt.m++;
+    showJudge(-1);
+    imp('red', .9, .35, T); imp('shake', 10, .25, T);
+  } else {
+    const j = n.res === 'l' ? 1 : 2;
+    press(n.keys, hold, T);
+    S.combo++; SH.max = Math.max(SH.max, S.combo); SH.cnt[j === 2 ? 'p' : 'l']++;
+    S.score += Math.round(10 * n.keys.length * (1 + Math.min(S.combo, 40) / 10) * [1, 1.5, 2.5][j]);
+    ring(el, j); showJudge(j, j === 1 ? 'LATE' : '');
+    if (j === 2) burst(el);
+    anim(el, [{transform: `scale(${j === 2 ? 1.25 : 1.12})`}, {transform: 'scale(.9)'}], {duration: 140, easing: 'ease-out'});
+    const heavy = one || p.tag === 'heavy';
+    imp('punch', heavy ? .09 : .01, heavy ? .3 : .12, T);
+    if (heavy) { imp('rot', (n.i % 2 || (one && n.pi % 2) ? -1 : 1) * (one ? 6 : 3), .45, T); imp('shake', one ? 12 : 8, .3, T); }
+    if (S.combo % 100 === 0) bgText(S.combo);
+  }
+  el.classList.add('done'); el.classList.remove('now');
+  if (tiles[n.i + 1]) tiles[n.i + 1].classList.add('now');
+  if (p.rows > 1 && (n.i + 1) % p.cols === 0) sweep(tiles[n.i + 1 - p.cols]);
+  if (n.i + 1 === p.items.length) {
+    if (p.tag === 'chain' && !p.miss) { bgText(p.items.length); imp('flash', .25, .3, T); imp('lines', .7, .6, T); }
+    else if (!one) anim(glow, [{opacity: 1}, {opacity: 0}], {duration: 300});
+  }
+  renderHud(); renderInfo();
+}
+function burst(el){
+  if (reduce) return;
+  const cx = el.offsetLeft + el.offsetWidth / 2, cy = el.offsetTop + el.offsetHeight / 2;
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement('i'), a = Math.random() * Math.PI * 2, r = el.offsetWidth * (.6 + Math.random() * .6);
+    d.className = 'pt'; d.style.left = cx + 'px'; d.style.top = cy + 'px';
+    board.appendChild(d);
+    d.animate([{transform: 'none', opacity: 1}, {transform: `translate(${(Math.cos(a) * r).toFixed(1)}px,${(Math.sin(a) * r).toFixed(1)}px) rotate(${(a * 90).toFixed(0)}deg) scale(.2)`, opacity: 0}], {duration: 380 + Math.random() * 140, easing: 'cubic-bezier(.1,.8,.3,1)'}).onfinish = () => d.remove();
+  }
+}
+function sweep(first){
+  if (reduce || !first) return;
+  const s = document.createElement('i');
+  s.className = 'sweep';
+  s.style.cssText = `top:${first.offsetTop}px;width:${board.offsetWidth}px;height:${first.offsetHeight}px`;
+  board.appendChild(s);
+  s.animate([{transform: 'translateX(-60%) scaleX(.4)', opacity: 1}, {transform: 'translateX(60%) scaleX(.4)', opacity: 0}], {duration: 260, easing: 'ease-out'}).onfinish = () => s.remove();
+}
+function bgText(x){
+  bgt.textContent = x;
+  anim(bgt, [{opacity: 0, transform: 'translate(-50%,-50%) scale(1.6)'}, {opacity: .22, transform: 'translate(-50%,-50%) scale(1)', offset: .15}, {opacity: .12, transform: 'translate(-50%,-50%) scale(.98)', offset: .7}, {opacity: 0, transform: 'translate(-50%,-50%) scale(.96)'}], {duration: 1400, easing: 'ease-out'});
+}
+function accent(st, T){
+  const e = energy(SHOW.from + st / 16);
+  if (!e) return;
+  const k = +ACC_K[st] || 0, n = +ACC_N[st] || 0;
+  if (n >= 7) { imp('shake', (n - 5) * 3 * e, .2, T); anim(glow, [{opacity: Math.min(1, .55 * e)}, {opacity: 0}], {duration: 220, easing: 'ease-out'}); }
+  if (k >= 7) imp('punch', .006 * (k - 5) * e, .18, T);
+  if (e >= 1 && st % 16 === 8) imp('rot', ((st >> 4) & 1 ? 1.5 : -1.5) * e, .35, T);
+}
+function slam(s, T){ imp('flash', .9, .35 * s, T); imp('inv', .9, .12, T); imp('lines', 1, .7 * s, T); imp('shake', 22 * s, .45 * s, T); imp('punch', .16 * s, .4, T); imp('rot', 7, .5, T); }
+function cue(name, T){
+  if (name === 'title') {
+    big.innerHTML = `<div>INPUT${A.track ? `<small>${TRACK.credit}</small>` : ''}</div>`;
+    anim(big, [{opacity: 0, transform: 'scale(1.15)'}, {opacity: 1, offset: .08}, {opacity: .15, offset: .12}, {opacity: 1, offset: .16}, {opacity: .4, offset: .5}, {opacity: 1, offset: .54}, {opacity: 1, offset: .9}, {opacity: 0, transform: 'scale(1)'}], {duration: 2600, fill: 'forwards'});
+  }
+  else if (name === 'cut') { big.getAnimations().forEach(a => a.cancel()); imp('flash', .55, .3, T); }
+  else if (name === 'slam') slam(1, T);
+  else if (name === 'slam2') { imp('inv', .9, .14, T); imp('lines', .8, .7, T); imp('shake', 16, .4, T); imp('punch', .1, .3, T); }
+  else if (name === 'soft') imp('flash', .25, .3, T);
+  else if (name === 'mega') { slam(1.3, T); imp('spin', 360, 1.1, T); }
+  else if (name === 'mega2') { slam(1.2, T); imp('spin', -360, 1.1, T); }
+  else if (name === 'final') { imp('flash', 1, .9, T); imp('inv', 1, .15, T); imp('lines', 1, 1.6, T); imp('shake', 30, .7, T); imp('punch', .3, .6, T); }
+  else if (name === 'result') showResult();
+}
+function showResult(){
+  const c = SH.cnt, N = SH.notes.length, acc = (c.p + c.l * .7) / N * 100;
+  resEl.innerHTML = `<div class="acc">${acc.toFixed(2)}%</div>
+    <div class="row"><span><b>${c.p}</b>PERFECT</span><span><b>${c.l}</b>LATE</span><span class="m"><b>${c.m}</b>MISS</span></div>
+    <div class="mc">MAX COMBO ${SH.max} / SCORE ${S.score}</div>
+    <nav><button data-a="again" aria-label="다시 보기"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button><button data-a="play" aria-label="플레이"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button></nav>`;
+  resEl.hidden = false;
+  anim(resEl, [{opacity: 0, transform: 'scale(1.1)'}, {opacity: 1, transform: 'none'}], {duration: 500, easing: 'cubic-bezier(.2,.9,.3,1)'});
+}
+resEl.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.a === 'again') beginShow(); else exitShow(true);
+});
+$('#demo').addEventListener('click', startShow);
 
 // ---- focus and input ----
 function pause(){
@@ -604,6 +1023,12 @@ function resume(){
 }
 $('#play').addEventListener('click', resume);
 addEventListener('keydown', e => {
+  if (SH) {
+    if (e.code === 'Escape') exitShow(false);
+    else if (paused && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); resume(); }
+    else if (CODES.includes(e.code)) e.preventDefault();
+    return;
+  }
   if (!CODES.includes(e.code)) { if (paused && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); resume(); } return; }
   e.preventDefault();
   if (e.repeat) return;
